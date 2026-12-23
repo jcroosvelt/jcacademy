@@ -814,7 +814,7 @@ document.getElementById('saveProfileBtn').addEventListener('click', async () => 
   };
 
   if (pendingAvatar){
-    const path = `${currentUser.id}/${Date.now()}-${pendingAvatar.name}`;
+    const path = `${currentUser.id}/${Date.now()}-${pendingAvatar.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
     const { error: upErr } = await supabase.storage.from('avatars').upload(path, pendingAvatar, { upsert: true });
     if (upErr){
       showMsg('profileMsg', 'Erreur upload photo : ' + upErr.message, true);

@@ -594,6 +594,7 @@ footer a:hover{color:var(--gold);}
 .cert-icon.pending{background:#F1F1F4;color:#9AA0AE;}
 
 </style>
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -809,7 +810,7 @@ async function loadCourses(){
 
   grid.innerHTML = data.map(c => `
     <a href="course-detail.html?slug=${c.slug}" class="course-card" style="text-decoration:none;color:inherit;">
-      <div class="course-thumb" style="${c.thumbnail_url ? `background:url(${c.thumbnail_url}) center/cover;` : ''}">
+      <div class="course-thumb" style="${c.thumbnail_url ? `background:url(${JCSafe.bgUrl(c.thumbnail_url)}) center/cover;` : ''}">
         <span class="course-cat">${escapeHtml(c.category || 'Formation')}</span>
       </div>
       <div class="course-body">

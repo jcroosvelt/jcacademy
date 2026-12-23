@@ -600,6 +600,7 @@ footer a:hover{color:var(--gold);}
 .empty-state{padding:24px;text-align:center;color:var(--text-muted);font-size:13.5px;}
 </style>
 
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -819,7 +820,7 @@ function renderProduct(p){
   document.getElementById('pCategory').textContent = p.category || 'Ressource';
   document.getElementById('pPrice').textContent = p.price > 0 ? p.price + ' HTG' : 'Gratuit';
   if (p.cover_url){
-    document.getElementById('pThumbFrame').style.background = `url(${p.cover_url}) center/cover`;
+    document.getElementById('pThumbFrame').style.background = `url(${JCSafe.bgUrl(p.cover_url)}) center/cover`;
     document.getElementById('pThumbFrame').innerHTML = '';
   }
 }

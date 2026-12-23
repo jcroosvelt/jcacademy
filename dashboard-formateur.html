@@ -1373,7 +1373,7 @@ async function saveCourse(targetStatus){
   if (targetStatus) payload.status = targetStatus;
 
   if (pendingThumbFile){
-    const path = `${currentUser.id}/${Date.now()}-${pendingThumbFile.name}`;
+    const path = `${currentUser.id}/${Date.now()}-${pendingThumbFile.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
     const { error: upErr } = await supabase.storage.from('course-covers').upload(path, pendingThumbFile, { upsert: true });
     if (upErr){ showCourseMsg('Erreur upload image : ' + upErr.message, true); return; }
     const { data: pub } = supabase.storage.from('course-covers').getPublicUrl(path);
@@ -1964,7 +1964,7 @@ document.getElementById('saveProductBtn').addEventListener('click', async () => 
   };
 
   if (pendingProductThumb){
-    const path = `${currentUser.id}/${Date.now()}-${pendingProductThumb.name}`;
+    const path = `${currentUser.id}/${Date.now()}-${pendingProductThumb.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
     const { error: upErr } = await supabase.storage.from('products').upload(path, pendingProductThumb, { upsert: true });
     if (upErr){ showAlert('Erreur upload image : ' + upErr.message); return; }
     payload.cover_url = supabase.storage.from('products').getPublicUrl(path).data.publicUrl;

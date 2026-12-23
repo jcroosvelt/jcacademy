@@ -628,6 +628,7 @@ footer a:hover{color:var(--gold);}
 .cert-icon.pending{background:#F1F1F4;color:#9AA0AE;}
 
 </style>
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -986,10 +987,10 @@ async function loadTeachers(){
   }
   track.innerHTML = data.map(t => `
     <a href="formateur-profil.html?id=${t.id}" class="instructor-card" style="text-decoration:none;color:inherit;">
-      <div class="avatar">${t.avatar_url ? `<img loading="lazy" decoding="async" src="${t.avatar_url}" alt="${t.full_name}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : initials(t.full_name)}</div>
-      <h4>${t.full_name || 'Formateur'}</h4>
+      <div class="avatar">${JCSafe.url(t.avatar_url) ? `<img loading="lazy" decoding="async" src="${JCSafe.url(t.avatar_url)}" alt="${JCSafe.esc(t.full_name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : JCSafe.esc(initials(t.full_name))}</div>
+      <h4>${JCSafe.esc(t.full_name || 'Formateur')}</h4>
       <div class="role">Formateur JC Academy</div>
-      <p>${t.bio ? t.bio.slice(0,90) : ''}</p>
+      <p>${t.bio ? JCSafe.esc(t.bio.slice(0,90)) : ''}</p>
     </a>
   `).join('');
 }
@@ -1022,7 +1023,7 @@ async function loadNews(){
   }
   grid.innerHTML = data.map(n => `
     <a href="actualite.html?slug=${n.slug}" class="news-card">
-      <div class="news-thumb" style="${n.cover_url ? `background:url(${n.cover_url}) center/cover;` : ''}"><div class="tri"></div></div>
+      <div class="news-thumb" style="${n.cover_url ? `background:url(${JCSafe.bgUrl(n.cover_url)}) center/cover;` : ''}"><div class="tri"></div></div>
       <div class="news-body">
         <div class="news-date">${formatDate(n.created_at)}</div>
         <h4>${n.title}</h4>
@@ -1049,7 +1050,7 @@ async function loadArticles(){
   }
   grid.innerHTML = data.map(a => `
     <a href="article.html?slug=${a.slug}" class="article-card">
-      <div class="article-thumb" style="${a.cover_url ? `background:url(${a.cover_url}) center/cover;` : 'background:var(--navy-soft);'}"></div>
+      <div class="article-thumb" style="${a.cover_url ? `background:url(${JCSafe.bgUrl(a.cover_url)}) center/cover;` : 'background:var(--navy-soft);'}"></div>
       <div class="article-body">
         <span class="article-tag">Article</span>
         <h4>${a.title}</h4>
@@ -1076,7 +1077,7 @@ async function loadProducts(){
   }
   grid.innerHTML = data.map(p => `
     <a href="product-detail.html?slug=${p.slug}" class="course-card" style="text-decoration:none;color:inherit;">
-      <div class="course-thumb" style="${p.cover_url ? `background:url(${p.cover_url}) center/cover;` : ''}">
+      <div class="course-thumb" style="${p.cover_url ? `background:url(${JCSafe.bgUrl(p.cover_url)}) center/cover;` : ''}">
         <span class="course-cat">${p.category || 'Ressource'}</span>
       </div>
       <div class="course-body">
@@ -1103,7 +1104,7 @@ async function loadGalleryImages(){
     data.forEach((g, i) => {
       const slide = document.createElement('div');
       slide.className = 'gallery-slide' + (i === 0 ? ' active' : '');
-      slide.style.background = `url(${g.image_url}) center/cover`;
+      slide.style.background = `url(${JCSafe.bgUrl(g.image_url)}) center/cover`;
       if (g.caption) slide.innerHTML = `<div class="cap"><h4>${g.caption.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</h4></div>`;
       wrap.insertBefore(slide, nav);
     });

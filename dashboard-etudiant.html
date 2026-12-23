@@ -620,6 +620,7 @@ footer a:hover{color:var(--gold);}
 .result-box.fail{background:#FBEAEA;color:#D64545;}
 </style>
 
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -1368,7 +1369,7 @@ async function loadCertificates(){
     html += otherCerts.map(c => `
       <div class="course-row">
         <div><h4>${escapeHtml(c.courses?.title || '')}</h4><div class="meta">${statusLabel[c.status]} ${c.requested_at ? '· ' + formatDate(c.requested_at) : ''}</div></div>
-        ${c.certificate_url ? `<a href="${c.certificate_url}" target="_blank" class="btn btn-outline btn-sm">Télécharger</a>` : ''}
+        ${JCSafe.url(c.certificate_url) ? `<a href="${JCSafe.url(c.certificate_url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Télécharger</a>` : ''}
       </div>
     `).join('');
   }
@@ -1443,7 +1444,7 @@ async function loadMarketplace(){
 
   grid.innerHTML = data.map(p => `
     <a href="product-detail.html?slug=${p.slug}" class="course-card" style="text-decoration:none;color:inherit;">
-      <div class="course-thumb" style="${p.cover_url ? `background:url(${p.cover_url}) center/cover;` : ''}">
+      <div class="course-thumb" style="${p.cover_url ? `background:url(${JCSafe.bgUrl(p.cover_url)}) center/cover;` : ''}">
         <span class="course-cat">${escapeHtml(p.category || 'Ressource')}</span>
       </div>
       <div class="course-body">

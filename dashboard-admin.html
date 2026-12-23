@@ -871,6 +871,7 @@ body.adm{background:#F3F5FA;overflow-x:hidden;}
 }
 </style>
 
+<script src="safe.js"></script>
 </head>
 <body class="adm">
 
@@ -2459,7 +2460,7 @@ async function loadTeachers(){
       </div>
       ${feeLine}
       <p>${escapeHtml(a.bio || '')}</p>
-      ${a.cv_url ? `<a href="${a.cv_url}" target="_blank" class="btn-mini" style="display:inline-block;text-decoration:none;">Voir le CV</a>` : ''}
+      ${a.cv_url ? `<button type="button" class="btn-mini" data-action="open-cv" data-path="${escapeHtml(a.cv_url)}">Voir le CV</button>` : ''}
       <div class="review-actions">
         <button class="btn-approve" data-action="approve-app" data-fee="${fee}" data-paid="${paid ? '1' : '0'}" data-id="${a.id}" data-user="${a.user_id}" data-email="${a.profiles?.email || ''}" data-name="${escapeHtml(a.profiles?.full_name || '')}">Approuver</button>
         <button class="btn-reject" data-action="reject-app" data-id="${a.id}" data-email="${a.profiles?.email || ''}" data-name="${escapeHtml(a.profiles?.full_name || '')}">Rejeter</button>
@@ -2468,6 +2469,15 @@ async function loadTeachers(){
   `;
   }).join('');
 
+  /* CV : fichier privé, ouvert par un lien signé valable 10 minutes (réservé à l'administrateur) */
+  wrap.querySelectorAll('[data-action="open-cv"]').forEach(btn => btn.addEventListener('click', async () => {
+    const path = btn.dataset.path || '';
+    if (!/^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,200}$/i.test(path)){ showAlert('Fichier de CV invalide.'); return; }
+    const win = window.open('', '_blank');
+    const { data, error } = await supabase.storage.from('teacher-cvs').createSignedUrl(path, 600);
+    if (error || !data?.signedUrl){ if (win) win.close(); showAlert('Impossible d\'ouvrir le CV : ' + (error?.message || 'fichier introuvable')); return; }
+    if (win) win.location.href = data.signedUrl;
+  }));
   wrap.querySelectorAll('[data-action="approve-app"]').forEach(btn => btn.addEventListener('click', async () => {
     if (Number(btn.dataset.fee) > 0 && btn.dataset.paid !== '1'){
       if (!(await showConfirm('Les frais de candidature (' + formatHTG(btn.dataset.fee) + ') ne sont pas payés. Approuver quand même ?'))) return;
@@ -2789,7 +2799,7 @@ async function saveContent(publish){
   };
 
   if (pendingCover){
-    const path = `${currentUser.id}/${Date.now()}-${pendingCover.name}`;
+    const path = `${currentUser.id}/${Date.now()}-${pendingCover.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
     const { error: upErr } = await supabase.storage.from('articles').upload(path, pendingCover, { upsert: true });
     if (upErr){ showContentMsg('Erreur upload image : ' + upErr.message, true); return; }
     payload.cover_url = supabase.storage.from('articles').getPublicUrl(path).data.publicUrl;
@@ -2864,7 +2874,7 @@ document.getElementById('addGalleryBtn').addEventListener('click', async () => {
   if (!pendingGalleryImage){ msgEl.textContent = 'Choisissez une image.'; msgEl.style.color = '#C0392B'; msgEl.style.display = 'block'; return; }
 
   btn.disabled = true; btn.textContent = 'Envoi...';
-  const path = `${currentUser.id}/${Date.now()}-${pendingGalleryImage.name}`;
+  const path = `${currentUser.id}/${Date.now()}-${pendingGalleryImage.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
   const { error: upErr } = await supabase.storage.from('gallery').upload(path, pendingGalleryImage);
   if (upErr){
     msgEl.textContent = 'Erreur : ' + upErr.message; msgEl.style.color = '#C0392B'; msgEl.style.display = 'block';
@@ -2891,7 +2901,7 @@ async function loadGallery(){
 
   wrap.innerHTML = data.map(g => `
     <div class="gallery-row">
-      <img loading="lazy" decoding="async" src="${g.image_url}" alt="">
+      <img loading="lazy" decoding="async" src="${JCSafe.url(g.image_url)}" alt="">
       <div class="caption">${escapeHtml(g.caption || '(sans légende)')}</div>
       <button class="icon-btn danger" data-action="delete-gallery" data-id="${g.id}">&times;</button>
     </div>

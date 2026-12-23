@@ -590,6 +590,7 @@ footer a:hover{color:var(--gold);}
 
 </style>
 
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -754,7 +755,7 @@ document.getElementById('navBurger').addEventListener('click', () => document.ge
   }
   grid.innerHTML = data.map(a => `
     <a href="actualite.html?slug=${a.slug}" class="article-card" style="text-decoration:none;color:inherit;">
-      <div class="article-thumb" style="${a.cover_url ? `background:url(${a.cover_url}) center/cover;` : 'background:var(--navy-soft);'}"></div>
+      <div class="article-thumb" style="${a.cover_url ? `background:url(${JCSafe.bgUrl(a.cover_url)}) center/cover;` : 'background:var(--navy-soft);'}"></div>
       <div class="article-body">
         <span class="article-tag">Actualité</span>
         <h4>${escapeHtml(a.title)}</h4>

@@ -610,6 +610,7 @@ footer a:hover{color:var(--gold);}
 .empty-state{padding:24px;text-align:center;color:var(--text-muted);font-size:13.5px;}
 </style>
 
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -1012,7 +1013,7 @@ function renderCourse(course){
   document.getElementById('dPrice').textContent = course.price > 0 ? course.price + ' HTG' : 'Gratuit';
   document.getElementById('teacherBio').textContent = course.profiles?.bio || 'Aucune biographie disponible pour ce formateur.';
   if (course.thumbnail_url){
-    document.getElementById('dThumbFrame').style.background = `url(${course.thumbnail_url}) center/cover`;
+    document.getElementById('dThumbFrame').style.background = `url(${JCSafe.bgUrl(course.thumbnail_url)}) center/cover`;
     document.getElementById('dThumbFrame').innerHTML = '';
   }
 }

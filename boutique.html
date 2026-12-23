@@ -634,6 +634,7 @@ footer a:hover{color:var(--gold);}
 .cert-icon.pending{background:#F1F1F4;color:#9AA0AE;}
 
 </style>
+<script src="safe.js"></script>
 </head>
 <body>
 
@@ -806,7 +807,7 @@ supabase.auth.onAuthStateChange((_event, session) => { updateNavForSession(sessi
 const PAGE_SIZE = 9;
 let currentPage = 1, currentFilter = 'all', currentSearch = '', shop = null;
 
-function safeImg(u){ return /^https:\/\//.test(u || '') ? u : ''; }
+function safeImg(u){ return window.JCSafe ? JCSafe.url(u) : ''; }
 function initial(n){ return escapeHtml((n || 'B').trim().charAt(0).toUpperCase()); }
 
 async function loadDirectory(){

@@ -907,7 +907,7 @@ function renderForm(){
 
     let cvUrl = null;
     if (cvFile){
-      const path = `${session.user.id}/${Date.now()}-${cvFile.name}`;
+      const path = `${session.user.id}/${Date.now()}-${cvFile.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-120)}`;
       const { error: upErr } = await supabase.storage.from('teacher-cvs').upload(path, cvFile);
       if (upErr){
         msg.style.display = 'block'; msg.style.color = '#C0392B';

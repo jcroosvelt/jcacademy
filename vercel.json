@@ -89,17 +89,6 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.jcacademy.online"
-        }
-      ],
-      "destination": "https://jcacademy.online/:path*",
-      "permanent": true
-    },
-    {
       "source": "/",
       "has": [
         {

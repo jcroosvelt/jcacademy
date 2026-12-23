@@ -1,3 +1,7 @@
+# JC Academy — https://jcacademy.online
+# Les pages publiques, leurs images d'aperçu (og-*.jpg), le CSS et le JavaScript sont explorables.
+# Les pages privées (connexion, profil, paiement...) portent une balise « noindex » : on ne les bloque donc PAS ici,
+# afin que les moteurs puissent lire cette consigne. Seuls les espaces d'administration et techniques sont fermés.
 User-agent: *
 Allow: /
 Disallow: /dashboard-admin.html

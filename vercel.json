@@ -1,26 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "(?<sub>(?!www$)[a-z0-9-]+)\\.jcacademy\\.online"
-        }
-      ],
-      "destination": "/boutique.html?sub=:sub"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "(?!(www\\.)?jcacademy\\.online$)(?!.*\\.vercel\\.app$)(?!localhost)(?<domain>.+)"
-        }
-      ],
-      "destination": "/boutique.html?domain=:domain"
-    },
-    {
       "source": "/sitemap.xml",
       "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/sitemap"
     },
@@ -43,6 +23,10 @@
     {
       "source": "/f/:slug",
       "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=formateur&slug=:slug"
+    },
+    {
+      "source": "/b/:slug",
+      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=boutique&slug=:slug"
     },
     {
       "source": "/form/:slug",
@@ -79,6 +63,181 @@
           "value": "public, max-age=3600"
         }
       ]
+    },
+    {
+      "source": "/(og-.*\\.jpg|logo.*\\.png|img-.*\\.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.jcacademy.online"
+        }
+      ],
+      "destination": "https://jcacademy.online/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "host",
+          "value": "(?<sub>(?!www\\.)[a-z0-9-]+)\\.jcacademy\\.online"
+        }
+      ],
+      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=boutique&sub=:sub",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<sub>(?!www\\.)[a-z0-9-]+)\\.jcacademy\\.online"
+        }
+      ],
+      "destination": "/boutique.html?sub=:sub",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?!(www\\.)?jcacademy\\.online$)(?!.*\\.vercel\\.app$)(?!.*\\.jcacademy\\.online$)(?!localhost)(?<domain>[a-z0-9.-]+)$"
+        }
+      ],
+      "destination": "/boutique.html?domain=:domain",
+      "permanent": false
+    },
+    {
+      "source": "/course-detail.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/c/:v",
+      "permanent": false
+    },
+    {
+      "source": "/product-detail.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/p/:v",
+      "permanent": false
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/a/:v",
+      "permanent": false
+    },
+    {
+      "source": "/actualite.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/n/:v",
+      "permanent": false
+    },
+    {
+      "source": "/boutique.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/b/:v",
+      "permanent": false
+    },
+    {
+      "source": "/formateur-profil.html",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Slack-ImgProxy|TelegramBot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Viber|Mastodon|Embedly|vkShare|Iframely).*)"
+        },
+        {
+          "type": "query",
+          "key": "id",
+          "value": "(?<v>[A-Za-z0-9._~-]{1,160})"
+        }
+      ],
+      "destination": "/f/:v",
+      "permanent": false
     }
   ]
 }

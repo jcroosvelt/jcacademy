@@ -40,6 +40,15 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 ### Référencement
 - Meta description sur `login.html`. Sitemap servi sur `https://jcacademy.online/sitemap.xml` (boutiques incluses).
 
+### SEO, aperçus de liens, application
+- **SEO uniforme** : chaque page publique a titre, description, canonique, Open Graph (image 1200 × 630), Twitter Card ; pages privées en `noindex`. Détails et procédure : `docs/SEO_ET_ANDROID.md`.
+- **Module `seo.js`** pour les pages dynamiques (cours, produit, article, actualité, formateur, boutique), JSON-LD réels (Course, Product, BlogPosting, Person, Store, BreadcrumbList).
+- **Aperçus WhatsApp / Facebook / Telegram / LinkedIn / X / Discord** : fonction `share` réécrite (liens /c/ /p/ /a/ /n/ /f/ /b/, 404 pour le contenu non publié, images validées).
+- **Sitemap** sur `/sitemap.xml` (pages publiques uniquement, boutiques et formateurs inclus), `robots.txt` corrigé.
+- **Performance** : logos intégrés en base64 sortis des pages (≈ 7,6 Mo en moins au total, pages de 250 Ko à ≈ 55 Ko), images en chargement différé.
+- **Page `application.html`** (installation PWA + téléchargement APK quand le réglage `android_app` existe) et `/.well-known/assetlinks.json` (vide en attendant package + empreinte).
+- Correction : les règles de sous-domaine de `vercel.json` sont passées en `redirects` (un fichier statique prime sur une réécriture).
+
 ### Paiements et revenus
 - **Versements** : bouton « Marquer payé » (enregistre le solde en un clic). **Frais de candidature** comptés dans le revenu JC Academy.
 - **Revenus formateur** et suivi des versements.
@@ -70,6 +79,7 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 ## Journal des modifications
 | Date | Modification |
 |---|---|
+| déc. 2026 | SEO complet, aperçus de liens, sitemap, images d'aperçu, page application, allègement des pages |
 | 13 nov. 2026 | Uniformisation des tableaux de bord (en-têtes, titres de section, textes d'introduction, boutons « + », champs de formulaire) |
 | 11 nov. 2026 | Sous-domaines et domaines de boutique, badge automatique, sitemap, marquer payé, frais de candidature dans le revenu |
 | 11 nov. 2026 | Type de parcours Badge / Certificat / Diplôme |

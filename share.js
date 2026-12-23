@@ -6,7 +6,7 @@
 // s'affiche correctement pour une page dynamique (un cours précis, un
 // formateur précis...), il faut leur donner un lien qui passe par une
 // fonction serveur qui prépare déjà les bonnes balises AVANT que WhatsApp ne
-// les lise. C'est le rôle des liens /c/ /p/ /a/ /n/ /f/ ci-dessous.
+// les lise. C'est le rôle des liens /c/ /p/ /a/ /n/ /f/ /b/ ci-dessous (fonction serveur « share »).
 //
 // Ce script ne remplace donc PAS les balises <meta property="og:..."> dans
 // le <head> de chaque page (qui restent nécessaires pour Google et pour un
@@ -24,6 +24,7 @@ const SHARE_PREFIXES = {
   article: 'a',      // article de blog -> article.html
   actualite: 'n',     // actualité -> actualite.html
   formateur: 'f',     // profil formateur -> formateur-profil.html
+  boutique: 'b',      // boutique d'un formateur -> boutique.html
 };
 
 async function shareContent(type, id, title){

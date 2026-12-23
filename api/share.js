@@ -77,9 +77,9 @@ async function load(type, key, bySub) {
     if (!c) return null;
     const path = 'course-detail.html?slug=' + encodeURIComponent(c.slug);
     return {
-      realPath: path, title: clean(c.title, 70), description: clean(c.short_description || c.description, 160) || DEFAULT_DESC,
+      realPath: path, title: clean(c.title, 100), description: clean(c.short_description || c.description, 160) || DEFAULT_DESC,
       image: safeImage(c.thumbnail_url), ogType: 'website', card: 'summary_large_image',
-      crumbs: [['Accueil', '/'], ['Cours', 'courses.html'], [clean(c.title, 70), path]],
+      crumbs: [['Accueil', '/'], ['Cours', 'courses.html'], [clean(c.title, 100), path]],
       jsonld: [{
         '@context': 'https://schema.org', '@type': 'Course', name: clean(c.title, 110), description: clean(c.short_description || c.description, 300) || undefined,
         url: `${SITE}/${path}`, image: safeImage(c.thumbnail_url) || undefined, inLanguage: c.language || 'fr',
@@ -94,9 +94,9 @@ async function load(type, key, bySub) {
     if (!p || (shop && shop.status !== 'actif')) return null;
     const path = 'product-detail.html?slug=' + encodeURIComponent(p.slug);
     return {
-      realPath: path, title: clean(p.title, 70), description: clean(p.description, 160) || DEFAULT_DESC,
+      realPath: path, title: clean(p.title, 100), description: clean(p.description, 160) || DEFAULT_DESC,
       image: safeImage(p.cover_url), ogType: 'website', card: 'summary_large_image',
-      crumbs: [['Accueil', '/'], ['Produits', 'products.html'], [clean(p.title, 70), path]],
+      crumbs: [['Accueil', '/'], ['Produits', 'products.html'], [clean(p.title, 100), path]],
       jsonld: [{
         '@context': 'https://schema.org', '@type': 'Product', name: clean(p.title, 110), description: clean(p.description, 300) || undefined,
         image: safeImage(p.cover_url) || undefined, url: `${SITE}/${path}`, category: p.category || undefined,
@@ -111,9 +111,9 @@ async function load(type, key, bySub) {
     const path = (type === 'article' ? 'article.html' : 'actualite.html') + '?slug=' + encodeURIComponent(a.slug);
     const list = type === 'article' ? ['Blog', 'blog.html'] : ['Actualités', 'actualites.html'];
     return {
-      realPath: path, title: clean(a.title, 70), description: clean(a.excerpt || a.body, 160) || DEFAULT_DESC,
+      realPath: path, title: clean(a.title, 100), description: clean(a.excerpt || a.body, 160) || DEFAULT_DESC,
       image: safeImage(a.cover_url), ogType: 'article', card: 'summary_large_image',
-      crumbs: [['Accueil', '/'], list, [clean(a.title, 70), path]],
+      crumbs: [['Accueil', '/'], list, [clean(a.title, 100), path]],
       extra: `<meta property="article:published_time" content="${esc(a.created_at)}">\n<meta property="article:modified_time" content="${esc(a.updated_at || a.created_at)}">`,
       jsonld: [{
         '@context': 'https://schema.org', '@type': type === 'article' ? 'BlogPosting' : 'NewsArticle', headline: clean(a.title, 110),
@@ -147,10 +147,10 @@ async function load(type, key, bySub) {
     const path = 'boutique.html?slug=' + encodeURIComponent(s.slug);
     const img = safeImage(s.cover_url) || safeImage(s.logo_url);
     return {
-      realPath: path, shortKey: s.slug, title: clean(s.name, 70),
+      realPath: path, shortKey: s.slug, title: clean(s.name, 100),
       description: clean(s.description, 160) || `Boutique de ressources numériques de ${(owner && owner.full_name) || NAME} sur ${NAME}.`,
       image: img, ogType: 'website', card: 'summary_large_image',
-      crumbs: [['Accueil', '/'], ['Boutiques', 'boutique.html'], [clean(s.name, 70), path]],
+      crumbs: [['Accueil', '/'], ['Boutiques', 'boutique.html'], [clean(s.name, 100), path]],
       jsonld: [{
         '@context': 'https://schema.org', '@type': 'Store', name: clean(s.name, 110), description: clean(s.description, 300) || undefined,
         image: img || undefined, logo: safeImage(s.logo_url) || undefined, url: `${SITE}/${path}`,

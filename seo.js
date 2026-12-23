@@ -68,7 +68,7 @@
 
     apply: function (o) {
       var type = o.type || 'default';
-      var title = clean(o.title, 70);
+      var title = clean(o.title, 100);
       var fullTitle = title ? title + ' — ' + NAME : NAME;
       var desc = clean(o.description, 160);
       var url = absolute(o.path || location.pathname.replace(/^\//, ''));

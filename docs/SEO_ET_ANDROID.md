@@ -8,20 +8,23 @@ Document interne (dossier `docs/`, non publié sur le site). Dernière mise à j
 |---|---|
 | Balises des pages statiques (titre, description, canonique, Open Graph, Twitter, robots, theme-color) | `<head>` de chaque page, bloc uniforme |
 | Balises des pages dynamiques (cours, produit, article, actualité, formateur, boutique) | `seo.js` (`JCSeo.apply`, `JCSeo.notFound`) |
-| Aperçus WhatsApp / Facebook / Messenger / Telegram / LinkedIn / X / Discord / Slack | fonction Supabase `share` (`supabase/functions/share/index.ts`) |
-| Sitemap dynamique | fonction Supabase `sitemap`, servie sur `/sitemap.xml` |
+| Aperçus WhatsApp / Facebook / Messenger / Telegram / LinkedIn / X / Discord / Slack | fonction Vercel `api/share.js` |
+| Sitemap dynamique | fonction Vercel `api/sitemap.js`, servie sur `/sitemap.xml` |
 | Images d'aperçu 1200 × 630 (JPEG, ≈ 55 Ko) | `og-default.jpg`, `og-cours.jpg`, `og-produits.jpg`, `og-blog.jpg`, `og-formateurs.jpg`, `og-boutiques.jpg`, `og-devenir-formateur.jpg` |
 | Redirections / réécritures | `vercel.json` |
 
 ### Comment un lien est traité
 
-* `jcacademy.online/c/<slug>` (cours), `/p/` (produit), `/a/` (article), `/n/` (actualité), `/f/<id>` (formateur), `/b/<slug>` (boutique) → fonction `share`.
+* `jcacademy.online/c/<slug>` (cours), `/p/` (produit), `/a/` (article), `/n/` (actualité), `/f/<id>` (formateur), `/b/<slug>` (boutique) → fonction `api/share.js`.
   * robot de réseau social → HTML avec Open Graph, Twitter Card et JSON-LD générés depuis la base (jamais de contenu non publié) ;
   * visiteur ou moteur de recherche → redirection 302 vers la vraie page ;
   * contenu absent, non publié ou boutique suspendue → 404 + `noindex`.
 * Un lien direct vers une vraie page (`course-detail.html?slug=…`) ouvert par un robot d'aperçu est redirigé vers le lien court correspondant (`vercel.json`, règles `redirects` avec condition sur le User-Agent).
 * Google et Bing indexent les vraies pages : `seo.js` y pose canonique, description, Open Graph et JSON-LD.
 * Les images d'aperçu viennent du contenu (couverture du cours, du produit...) si c'est une URL https publique ; sinon image de marque 1200 × 630.
+
+### Pourquoi les fonctions sont sur Vercel et non sur Supabase
+Supabase renvoie **toujours** les réponses HTML de ses fonctions en `text/plain` avec la politique `default-src 'none'; sandbox` : les robots d'aperçu ne pouvaient pas lire les balises. Les fonctions `api/share.js` et `api/sitemap.js` renvoient un vrai `text/html` / `application/xml`. Elles lisent la base avec la clé publique (règles de sécurité de la base : seul le contenu publié est visible). Les anciennes fonctions Supabase `share` et `sitemap` ne sont plus utilisées et peuvent être supprimées.
 
 ### Pourquoi des redirections et pas des réécritures
 Sur Vercel, un fichier statique passe avant les réécritures (`rewrites`) : `/` ou `/course-detail.html` ne pouvaient donc pas être réécrits. Les `redirects` sont évaluées en premier.

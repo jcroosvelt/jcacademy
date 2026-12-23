@@ -2,31 +2,31 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/sitemap"
+      "destination": "/api/sitemap"
     },
     {
       "source": "/c/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=course&slug=:slug"
+      "destination": "/api/share?type=course&slug=:slug"
     },
     {
       "source": "/p/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=product&slug=:slug"
+      "destination": "/api/share?type=product&slug=:slug"
     },
     {
       "source": "/a/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=article&slug=:slug"
+      "destination": "/api/share?type=article&slug=:slug"
     },
     {
       "source": "/n/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=actualite&slug=:slug"
+      "destination": "/api/share?type=actualite&slug=:slug"
     },
     {
       "source": "/f/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=formateur&slug=:slug"
+      "destination": "/api/share?type=formateur&slug=:slug"
     },
     {
       "source": "/b/:slug",
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=boutique&slug=:slug"
+      "destination": "/api/share?type=boutique&slug=:slug"
     },
     {
       "source": "/form/:slug",
@@ -101,7 +101,7 @@
           "value": "(?<sub>(?!www\\.)[a-z0-9-]+)\\.jcacademy\\.online"
         }
       ],
-      "destination": "https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/share?type=boutique&sub=:sub",
+      "destination": "/api/share?type=boutique&sub=:sub",
       "permanent": false
     },
     {

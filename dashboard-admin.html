@@ -1281,6 +1281,13 @@ body.adm{background:#F3F5FA;overflow-x:hidden;}
             <p class="small-muted" style="margin:6px 0 0;">Montant que chaque personne doit payer par MonCash en envoyant sa candidature pour devenir formateur. Mettez 0 pour que ce soit gratuit. Le nouveau prix s'applique aux candidatures envoyées après l'enregistrement.</p>
           </div>
         </div>
+        <div class="editor-card">
+          <h4>Cours en direct</h4>
+          <div class="form-group">
+            <label style="display:flex;gap:10px;align-items:center;font-weight:600;"><input type="checkbox" id="sLiveEnabled" style="width:auto;"> Activer les cours en direct (LiveKit)</label>
+            <p class="small-muted" style="margin:6px 0 0;">Quand c'est activé, les formateurs peuvent planifier des cours en direct pour leurs cours, et les étudiants inscrits peuvent les rejoindre. Nécessite que les secrets LiveKit soient renseignés (voir docs/LIVEKIT.md). Aucun enregistrement n'est fait.</p>
+          </div>
+        </div>
         <p id="settingsMsg" style="display:none;font-size:13.5px;"></p>
         <button class="btn btn-primary" id="saveSettingsBtn">Enregistrer les paramètres</button>
       </section>
@@ -2932,6 +2939,7 @@ async function loadSettings(){
   document.getElementById('sLinkedin').value = settings.reseaux?.linkedin || '';
   const fee = Number(settings.teacher_fee?.amount);
   document.getElementById('sTeacherFee').value = fee > 0 ? fee : 0;
+  document.getElementById('sLiveEnabled').checked = !!settings.live?.enabled;
 }
 
 document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
@@ -2957,6 +2965,7 @@ document.getElementById('saveSettingsBtn').addEventListener('click', async () =>
       adresse: document.getElementById('sContactAdresse').value.trim(),
     }},
     { key: 'teacher_fee', value: { amount: Math.round(feeNum) } },
+    { key: 'live', value: { enabled: document.getElementById('sLiveEnabled').checked } },
     { key: 'reseaux', value: {
       facebook: document.getElementById('sFacebook').value.trim(),
       instagram: document.getElementById('sInstagram').value.trim(),

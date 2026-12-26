@@ -685,6 +685,7 @@ html.embed .dash-main{padding:4px 2px 24px;}
         <a href="#" class="active" data-tab="overview">Vue d'ensemble</a>
         <a href="#" data-tab="courses">Mes cours</a>
         <a href="#" data-tab="submissions">Soumissions à corriger</a>
+        <a href="#" data-tab="live" id="liveNavLink" class="hidden">Cours en direct</a>
         <a href="#" data-tab="shop">Ma boutique</a>
         <a href="#" data-tab="products">Mes produits numériques</a>
         <a href="#" data-tab="revenue">Mes revenus</a>
@@ -706,6 +707,23 @@ html.embed .dash-main{padding:4px 2px 24px;}
           <div class="dash-stat-card"><b>—</b><span>Soumissions à corriger</span></div>
           <div class="dash-stat-card"><b>—</b><span>Produits publiés</span></div>
         </div>
+      </section>
+
+      <section id="tab-live" class="tab-panel hidden">
+        <div class="panel-head"><h3>Cours en direct</h3></div>
+        <p class="panel-lead">Planifiez un cours en direct pour l'un de vos cours : seuls vos étudiants inscrits peuvent le rejoindre. Vous voyez et entendez les participants uniquement si vous le décidez ; aucun enregistrement n'est fait.</p>
+        <div class="editor-card">
+          <h4>Nouvelle séance</h4>
+          <div class="form-group"><label>Cours</label><select id="liveCourse"></select></div>
+          <div class="form-row">
+            <div class="form-group"><label>Titre de la séance</label><input type="text" id="liveTitle" maxlength="150" placeholder="Ex. : Séance de questions-réponses"></div>
+            <div class="form-group"><label>Date et heure</label><input type="datetime-local" id="liveWhen"></div>
+          </div>
+          <p id="liveMsg" style="display:none;font-size:13.5px;"></p>
+          <div class="review-actions"><button type="button" class="btn btn-gold" id="liveCreateBtn">Planifier la séance</button></div>
+        </div>
+        <h4 class="section-title">Mes séances</h4>
+        <div id="liveList"><p class="small-muted">Chargement...</p></div>
       </section>
 
       <section id="tab-revenue" class="tab-panel hidden">
@@ -1109,6 +1127,7 @@ let isAdmin = false;
     document.getElementById('saveProductBtn').textContent = 'Enregistrer et publier';
   }
   loadOverview();
+  liveEnabled().then(on => { if (on) document.getElementById('liveNavLink').classList.remove('hidden'); });
   /* Liens directs depuis l'administration : ?new=1 (nouveau cours) ou ?course=ID (modifier un cours) */
   const qs = new URLSearchParams(location.search);
   if (qs.get('new') === '1' || qs.get('course')){
@@ -1131,7 +1150,7 @@ document.querySelectorAll('.dash-nav a[data-tab]').forEach(link => {
     document.getElementById('tab-' + tab).classList.remove('hidden');
     if (!loaded[tab]){
       loaded[tab] = true;
-      ({courses: loadCoursesList, submissions: loadSubmissions, products: loadProducts, revenue: loadRevenue, shop: loadShopTab})[tab]?.();
+      ({courses: loadCoursesList, submissions: loadSubmissions, products: loadProducts, revenue: loadRevenue, shop: loadShopTab, live: loadLiveTab})[tab]?.();
     }
   });
 });
@@ -1811,6 +1830,71 @@ let pendingProductThumb = null, pendingProductFile = null, editingProductId = nu
 document.getElementById('newProductBtn').addEventListener('click', async () => {
   if (!(await ensureShop())) return;
   openProductEditor(null);
+});
+
+
+/* ---- Cours en direct (LiveKit) : visible seulement si l'administrateur l'a activé ---- */
+async function liveEnabled(){
+  const { data } = await supabase.from('site_settings').select('value').eq('key', 'live').maybeSingle();
+  return !!data?.value?.enabled;
+}
+async function liveCall(sessionId, action, extra){
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch('https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/live-token', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+    body: JSON.stringify({ sessionId, action, ...(extra || {}) })
+  });
+  let data = {}; try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, data };
+}
+const LIVE_LABELS = { planifie: 'Planifiée', en_cours: 'En cours', termine: 'Terminée', annule: 'Annulée' };
+function showLiveMsg(t, err){ const el = document.getElementById('liveMsg'); el.textContent = t; el.style.color = err ? '#C0392B' : '#1D9A6C'; el.style.display = 'block'; }
+async function loadLiveTab(){
+  const { data: courses } = await supabase.from('courses').select('id, title').eq('teacher_id', currentUser.id).order('created_at', { ascending: false });
+  document.getElementById('liveCourse').innerHTML = (courses || []).map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('') || '<option value="">Créez d\'abord un cours</option>';
+  const wrap = document.getElementById('liveList');
+  const { data: sessions, error } = await supabase.from('live_sessions').select('id, title, scheduled_at, status, courses(title)').order('scheduled_at', { ascending: false }).limit(50);
+  if (error){ wrap.innerHTML = `<p class="empty-state">Erreur : ${escapeHtml(error.message)}</p>`; return; }
+  if (!sessions.length){ wrap.innerHTML = '<p class="empty-state">Aucune séance planifiée.</p>'; return; }
+  wrap.innerHTML = sessions.map(s => `
+    <div class="content-row">
+      <div style="min-width:0;flex:1;">
+        <h4>${escapeHtml(s.title)} <span class="status-pill ${s.status === 'en_cours' ? 'ok' : s.status === 'planifie' ? 'pending' : 'blocked'}">${LIVE_LABELS[s.status] || s.status}</span></h4>
+        <div class="meta">${escapeHtml(s.courses?.title || '')} · ${new Date(s.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${s.status === 'planifie' ? `<button class="btn-mini" data-live="start" data-id="${s.id}">Démarrer</button><button class="btn-mini" data-live="cancel" data-id="${s.id}">Annuler</button>` : ''}
+        ${s.status === 'en_cours' ? `<a class="btn-mini" href="live.html?s=${s.id}" target="_blank" rel="noopener" style="text-decoration:none;">Rejoindre</a><button class="btn-mini" data-live="end" data-id="${s.id}" style="color:#C0392B;">Terminer</button>` : ''}
+      </div>
+    </div>`).join('');
+  wrap.querySelectorAll('[data-live]').forEach(btn => btn.addEventListener('click', async () => {
+    const id = btn.dataset.id, act = btn.dataset.live;
+    if (act === 'cancel'){
+      if (!(await showConfirm('Annuler cette séance ?'))) return;
+      const { error: e } = await supabase.from('live_sessions').update({ status: 'annule' }).eq('id', id);
+      if (e){ showAlert('Erreur : ' + e.message); return; }
+    } else if (act === 'end'){
+      if (!(await showConfirm('Terminer la séance pour tout le monde ?'))) return;
+      const r = await liveCall(id, 'end'); if (!r.ok){ showAlert('Impossible de terminer la séance.'); return; }
+    } else {
+      const r = await liveCall(id, 'start');
+      if (!r.ok){ showAlert(r.data.error === 'livekit_not_configured' ? "Le service de direct n'est pas encore configuré. Contactez l'administration." : r.data.error === 'live_disabled' ? 'Les cours en direct ne sont pas activés.' : 'Impossible de démarrer la séance.'); return; }
+      window.open('live.html?s=' + id, '_blank', 'noopener');
+    }
+    loadLiveTab();
+  }));
+}
+document.getElementById('liveCreateBtn').addEventListener('click', async () => {
+  const course_id = document.getElementById('liveCourse').value;
+  const title = document.getElementById('liveTitle').value.trim();
+  const when = document.getElementById('liveWhen').value;
+  if (!course_id){ showLiveMsg('Choisissez un cours.', true); return; }
+  if (title.length < 3){ showLiveMsg('Le titre doit faire au moins 3 caractères.', true); return; }
+  if (!when){ showLiveMsg('Choisissez la date et l\'heure.', true); return; }
+  const { error } = await supabase.from('live_sessions').insert({ course_id, title, scheduled_at: new Date(when).toISOString() });
+  if (error){ showLiveMsg('Erreur : ' + error.message, true); return; }
+  document.getElementById('liveTitle').value = ''; document.getElementById('liveMsg').style.display = 'none';
+  loadLiveTab();
 });
 
 /* ---- Boutique du formateur ---- */

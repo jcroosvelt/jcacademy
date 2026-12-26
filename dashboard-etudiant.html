@@ -748,6 +748,18 @@ footer a:hover{color:var(--gold);}
   </div>
 </section>
 
+<section class="section" id="cours-en-direct" hidden>
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="tag-label">En direct</span>
+        <h2>Mes cours en direct</h2>
+      </div>
+    </div>
+    <div id="liveSessionsList"></div>
+  </div>
+</section>
+
 <section class="section" id="mes-certificats">
   <div class="container">
     <div class="section-head">
@@ -833,6 +845,7 @@ let currentUser = null;
   renderAvatar(document.getElementById('userAvatar'), profile);
   loadOverview();
   loadMyCourses();
+  loadLiveSessions();
   loadCertificates();
   loadMarketplace();
   loadPurchases();
@@ -1321,6 +1334,24 @@ function downloadBadgePng(cert){
     }, 'image/png');
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* ---- Cours en direct : visible seulement si activé et s'il y a des séances à venir ou en cours ---- */
+async function loadLiveSessions(){
+  const { data: flag } = await supabase.from('site_settings').select('value').eq('key', 'live').maybeSingle();
+  if (!flag?.value?.enabled) return;
+  const since = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
+  const { data: sessions } = await supabase.from('live_sessions').select('id, title, scheduled_at, status, courses(title)')
+    .in('status', ['planifie', 'en_cours']).gte('scheduled_at', since).order('scheduled_at', { ascending: true }).limit(20);
+  if (!sessions || !sessions.length) return;
+  document.getElementById('cours-en-direct').hidden = false;
+  document.getElementById('liveSessionsList').innerHTML = sessions.map(s => `
+    <div class="course-row">
+      <div><h4>${escapeHtml(s.title)}</h4><div class="meta">${escapeHtml(s.courses?.title || '')} · ${new Date(s.scheduled_at).toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })}</div></div>
+      ${s.status === 'en_cours'
+        ? `<a class="btn btn-gold btn-sm" href="live.html?s=${s.id}" target="_blank" rel="noopener">Rejoindre le direct</a>`
+        : '<span class="status-pill pending">À venir</span>'}
+    </div>`).join('');
 }
 
 /* ---- Certificats ---- */

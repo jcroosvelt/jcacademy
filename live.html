@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cours en direct — JC Academy</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#071D52">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<style>
+:root{--navy:#0C2C74;--navy-dark:#071D52;--gold:#F5A800;--bg:#0B1226;--panel:#111B38;--line:#22305A;--text:#E8EDFB;--muted:#9AA8CC;--ok:#2BC48A;--bad:#E5484D;}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--navy-dark);border-bottom:1px solid var(--line);flex-wrap:wrap;}
+header img{height:30px;}
+header h1{font-size:16px;margin:0;flex:1;min-width:160px;font-weight:700;}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#25345F;color:var(--text);}
+.pill.live{background:var(--bad);color:#fff;}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;background:#25345F;color:var(--text);font-family:inherit;}
+.btn:hover{background:#2F4075;}
+.btn.gold{background:var(--gold);color:var(--navy-dark);}
+.btn.gold:hover{background:#FFD166;}
+.btn.red{background:var(--bad);color:#fff;}
+.btn.off{background:#4A2530;color:#FFB4B8;}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;padding:12px;}
+@media (max-width:860px){main{grid-template-columns:1fr;grid-auto-rows:minmax(0,auto);overflow-y:auto;}}
+#stage{background:#000;border-radius:14px;min-height:240px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+#stage video{width:100%;max-height:calc(100vh - 190px);object-fit:contain;background:#000;border-radius:10px;}
+#stage .empty{color:var(--muted);font-size:15px;text-align:center;padding:30px;}
+#selfView{position:absolute;right:10px;bottom:10px;width:150px;border-radius:10px;border:2px solid var(--gold);display:none;}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:260px;max-height:100%;overflow:hidden;}
+.tabs{display:flex;border-bottom:1px solid var(--line);}
+.tabs button{flex:1;background:none;border:none;color:var(--muted);padding:11px;font-weight:700;cursor:pointer;font-family:inherit;}
+.tabs button.on{color:var(--gold);border-bottom:2px solid var(--gold);}
+.pane{flex:1;min-height:0;overflow-y:auto;padding:10px;display:none;}
+.pane.on{display:block;}
+.msg{margin:0 0 9px;font-size:13.5px;line-height:1.45;word-break:break-word;}
+.msg b{color:var(--gold);}
+.msg.me b{color:var(--ok);}
+.person{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-size:13.5px;}
+.person button{font-size:12px;padding:4px 9px;}
+.chatbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);}
+.chatbar input{flex:1;min-width:0;background:#0B1226;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font-family:inherit;font-size:14px;}
+.chatbar input:focus{outline:none;border-color:var(--gold);}
+footer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px;background:var(--navy-dark);border-top:1px solid var(--line);}
+#screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;z-index:10;}
+#screen h2{margin:0;font-size:22px;}
+#screen p{margin:0;color:var(--muted);max-width:480px;line-height:1.6;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html"><img src="/logo.png" alt="JC Academy"></a>
+  <h1 id="title">Cours en direct</h1>
+  <span class="pill" id="statePill">Connexion…</span>
+  <span class="pill" id="count">0 participant</span>
+  <button class="btn" id="leaveBtn" type="button">Quitter</button>
+</header>
+<main>
+  <div id="stage"><div class="empty" id="stageEmpty">En attente de l'image du formateur…</div><video id="selfView" muted playsinline autoplay></video></div>
+  <aside>
+    <div class="tabs"><button class="on" data-pane="chat" type="button">Discussion</button><button data-pane="people" type="button">Participants</button></div>
+    <div class="pane on" id="paneChat"></div>
+    <div class="pane" id="panePeople"></div>
+    <div class="chatbar" id="chatBar"><input id="chatInput" maxlength="300" placeholder="Posez une question…" autocomplete="off"><button class="btn gold" id="chatSend" type="button">Envoyer</button></div>
+  </aside>
+</main>
+<footer id="controls"></footer>
+<div id="screen"><h2>Chargement…</h2></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient('https://tzgwhhxxozujxnjjpucg.supabase.co', 'sb_publishable_V8gqxhUp1sNsLP0eT7oGsg_gKfkam_E');
+const FN = 'https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/live-token';
+const LIVEKIT_SDK = 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js';
+const $ = (id) => document.getElementById(id);
+const sid = new URLSearchParams(location.search).get('s') || '';
+let room = null, role = 'student', audioOnly = false, ended = false, pollTimer = null;
+const videoEls = new Map(); // identifiant de piste -> élément <video>
+
+function screen(title, text, buttons) {
+  const s = $('screen'); s.classList.remove('hidden'); s.textContent = '';
+  const h = document.createElement('h2'); h.textContent = title; s.appendChild(h);
+  if (text) { const p = document.createElement('p'); p.textContent = text; s.appendChild(p); }
+  (buttons || []).forEach((b) => { const el = document.createElement('button'); el.className = 'btn ' + (b.cls || ''); el.type = 'button'; el.textContent = b.label; el.onclick = b.onClick; s.appendChild(el); });
+}
+const hideScreen = () => $('screen').classList.add('hidden');
+const backHome = () => { location.href = role === 'host' ? 'dashboard-formateur.html' : 'dashboard-etudiant.html'; };
+
+async function token() { const { data: { session } } = await supabase.auth.getSession(); return session ? session.access_token : null; }
+async function call(action, extra) {
+  const t = await token();
+  const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ sessionId: sid, action, ...(extra || {}) }) });
+  let data = {}; try { data = await r.json(); } catch (e) { /* vide */ }
+  return { ok: r.ok, status: r.status, data };
+}
+function loadSdk() {
+  return new Promise((resolve, reject) => {
+    if (window.LivekitClient) return resolve();
+    const s = document.createElement('script'); s.src = LIVEKIT_SDK; s.onload = resolve; s.onerror = () => reject(new Error('sdk'));
+    document.head.appendChild(s);
+  });
+}
+
+async function start() {
+  if (!/^[0-9a-f-]{36}$/i.test(sid)) return screen('Séance introuvable', 'Ce lien n\'est pas valide.', [{ label: 'Retour', onClick: backHome }]);
+  if (!(await token())) { try { sessionStorage.setItem('jc_return_url', location.pathname.replace(/^\//, '') + location.search); } catch (e) { /* ignoré */ } location.href = 'login.html'; return; }
+  const { data: s } = await supabase.from('live_sessions').select('title').eq('id', sid).maybeSingle();
+  if (s) { $('title').textContent = s.title; document.title = s.title + ' — Cours en direct'; }
+  await tryJoin();
+}
+
+async function tryJoin() {
+  clearTimeout(pollTimer);
+  const r = await call('join');
+  const d = r.data || {};
+  if (!r.ok) {
+    const map = {
+      live_disabled: ['Cours en direct indisponibles', 'Cette fonction n\'est pas activée pour le moment.'],
+      livekit_not_configured: ['Service de direct en cours de configuration', 'Réessayez plus tard ou contactez l\'administration.'],
+      not_enrolled: ['Accès réservé', 'Vous devez être inscrit au cours pour rejoindre ce direct.'],
+      course_not_started: ['Le cours n\'a pas encore commencé', 'Vous pourrez rejoindre les directs dès le début du cours.'],
+      not_found: ['Séance introuvable', 'Cette séance n\'existe plus.'],
+      unauthorized: ['Session expirée', 'Reconnectez-vous pour continuer.'],
+    };
+    const m = map[d.error] || ['Impossible de rejoindre', 'Une erreur est survenue. Réessayez dans un instant.'];
+    return screen(m[0], m[1], [{ label: d.error === 'unauthorized' ? 'Se connecter' : 'Retour', onClick: d.error === 'unauthorized' ? () => { location.href = 'login.html'; } : backHome }]);
+  }
+  role = d.role || 'student';
+  if (d.status === 'termine') return screen('Ce cours en direct est terminé', 'Merci d\'avoir participé.', [{ label: 'Retour', onClick: backHome }]);
+  if (d.status === 'annule') return screen('Séance annulée', '', [{ label: 'Retour', onClick: backHome }]);
+  if (!d.token) { // étudiant : le formateur n'a pas encore démarré
+    screen('Le direct n\'a pas encore commencé', 'Cette page se mettra à jour toute seule dès que le formateur démarre le cours. Vous pouvez la laisser ouverte.', [{ label: 'Retour', onClick: backHome }]);
+    pollTimer = setTimeout(tryJoin, 6000); return;
+  }
+  // Un clic est nécessaire pour autoriser le son dans le navigateur
+  screen(role === 'host' ? 'Prêt à animer ?' : 'Le direct est en cours', role === 'host' ? 'Votre caméra et votre micro seront demandés par le navigateur.' : 'Cliquez pour rejoindre et activer le son.', [
+    { label: role === 'host' ? 'Démarrer l\'animation' : 'Rejoindre le direct', cls: 'gold', onClick: () => connect(d) },
+    { label: 'Retour', onClick: backHome },
+  ]);
+}
+
+function setCount() {
+  if (!room) return;
+  const n = room.remoteParticipants.size + 1;
+  $('count').textContent = n + ' participant' + (n > 1 ? 's' : '');
+  const list = $('panePeople'); list.textContent = '';
+  const add = (p, isMe) => {
+    const row = document.createElement('div'); row.className = 'person';
+    let meta = {}; try { meta = JSON.parse(p.metadata || '{}'); } catch (e) { /* ignoré */ }
+    const name = document.createElement('span'); name.textContent = (p.name || 'Participant') + (isMe ? ' (vous)' : '') + (meta.role === 'host' ? ' · formateur' : '');
+    row.appendChild(name);
+    if (role === 'host' && !isMe && meta.role !== 'host') {
+      const k = document.createElement('button'); k.className = 'btn red'; k.type = 'button'; k.textContent = 'Exclure';
+      k.onclick = async () => { if (confirm('Exclure ' + (p.name || 'ce participant') + ' du direct ?')) await call('kick', { identity: p.identity }); };
+      row.appendChild(k);
+    }
+    list.appendChild(row);
+  };
+  add(room.localParticipant, true);
+  room.remoteParticipants.forEach((p) => add(p, false));
+}
+function addChat(name, text, mine) {
+  const box = $('paneChat'); const m = document.createElement('p'); m.className = 'msg' + (mine ? ' me' : '');
+  const b = document.createElement('b'); b.textContent = name + ' : '; m.appendChild(b); m.appendChild(document.createTextNode(text));
+  box.appendChild(m); box.scrollTop = box.scrollHeight;
+}
+function updateStageEmpty() { $('stageEmpty').classList.toggle('hidden', videoEls.size > 0); }
+function attachVideo(track, pub, participant) {
+  if (track.kind !== 'video') return;
+  const el = track.attach(); el.autoplay = true; el.playsInline = true;
+  const isScreen = pub && pub.source === window.LivekitClient.Track.Source.ScreenShare;
+  const stage = $('stage'); if (isScreen) stage.insertBefore(el, stage.firstChild); else stage.insertBefore(el, $('selfView'));
+  videoEls.set(track.sid || pub.trackSid, el); updateStageEmpty();
+}
+function detachTrack(track, pub) {
+  track.detach().forEach((e) => e.remove()); const key = track.sid || (pub && pub.trackSid);
+  const el = videoEls.get(key); if (el) { el.remove(); videoEls.delete(key); } updateStageEmpty();
+}
+
+async function connect(d) {
+  try { await loadSdk(); } catch (e) { return screen('Impossible de charger le direct', 'Vérifiez votre connexion internet puis réessayez.', [{ label: 'Réessayer', onClick: () => location.reload() }]); }
+  const L = window.LivekitClient;
+  room = new L.Room({ adaptiveStream: true, dynacast: true, videoCaptureDefaults: { resolution: L.VideoPresets.h360.resolution } });
+  room
+    .on(L.RoomEvent.TrackSubscribed, (track, pub, p) => { if (track.kind === 'audio') { document.body.appendChild(track.attach()); } else { if (audioOnly) pub.setSubscribed(false); else attachVideo(track, pub, p); } })
+    .on(L.RoomEvent.TrackUnsubscribed, (track, pub) => detachTrack(track, pub))
+    .on(L.RoomEvent.LocalTrackPublished, (pub) => { if (pub.kind === 'video' && pub.source === L.Track.Source.Camera) { const v = $('selfView'); pub.track.attach(v); v.style.display = 'block'; } })
+    .on(L.RoomEvent.LocalTrackUnpublished, (pub) => { if (pub.source === L.Track.Source.Camera) $('selfView').style.display = 'none'; })
+    .on(L.RoomEvent.ParticipantConnected, setCount).on(L.RoomEvent.ParticipantDisconnected, setCount)
+    .on(L.RoomEvent.DataReceived, (payload, p) => {
+      try { const m = JSON.parse(new TextDecoder().decode(payload)); if (m && m.t === 'chat' && typeof m.m === 'string') addChat((p && p.name) || 'Participant', m.m.slice(0, 300), false); } catch (e) { /* message illisible ignoré */ }
+    })
+    .on(L.RoomEvent.Reconnecting, () => { $('statePill').textContent = 'Reconnexion…'; $('statePill').classList.remove('live'); })
+    .on(L.RoomEvent.Reconnected, () => { $('statePill').textContent = 'En direct'; $('statePill').classList.add('live'); })
+    .on(L.RoomEvent.Disconnected, () => { if (!ended) { ended = true; screen('Vous avez quitté le direct', role === 'host' ? 'Le cours reste ouvert tant que vous ne cliquez pas sur « Terminer le cours ».' : 'Le cours est peut-être terminé ou votre connexion a été coupée.', [{ label: 'Revenir', cls: 'gold', onClick: () => location.reload() }, { label: 'Retour', onClick: backHome }]); } });
+  try {
+    await room.connect(d.url, d.token);
+    await room.startAudio();
+    if (role === 'host') { try { await room.localParticipant.enableCameraAndMicrophone(); } catch (e) { addChat('Système', 'Caméra ou micro indisponible : autorisez-les dans le navigateur.', false); } }
+  } catch (e) { return screen('Connexion impossible', 'Le direct n\'a pas pu démarrer. Vérifiez votre connexion et réessayez.', [{ label: 'Réessayer', cls: 'gold', onClick: () => location.reload() }]); }
+  hideScreen();
+  $('statePill').textContent = 'En direct'; $('statePill').classList.add('live');
+  room.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => { if (pub.isSubscribed && pub.track) { if (pub.kind === 'audio') document.body.appendChild(pub.track.attach()); else attachVideo(pub.track, pub, p); } }));
+  setCount(); renderControls();
+}
+
+function renderControls() {
+  const c = $('controls'); c.textContent = '';
+  const L = window.LivekitClient;
+  const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = label; b.onclick = () => fn(b); c.appendChild(b); return b; };
+  if (role === 'host') {
+    const mic = mk('Micro', '', async (b) => { const on = room.localParticipant.isMicrophoneEnabled; await room.localParticipant.setMicrophoneEnabled(!on); b.classList.toggle('off', on); b.textContent = on ? 'Micro coupé' : 'Micro'; });
+    const cam = mk('Caméra', '', async (b) => { const on = room.localParticipant.isCameraEnabled; await room.localParticipant.setCameraEnabled(!on); b.classList.toggle('off', on); b.textContent = on ? 'Caméra coupée' : 'Caméra'; });
+    mk('Partager l\'écran', '', async (b) => { const on = room.localParticipant.isScreenShareEnabled; try { await room.localParticipant.setScreenShareEnabled(!on); b.textContent = on ? 'Partager l\'écran' : 'Arrêter le partage'; } catch (e) { /* refusé par l'utilisateur */ } });
+    mk('Terminer le cours', 'red', async () => {
+      if (!confirm('Terminer le cours pour tous les participants ?')) return;
+      ended = true; await call('end'); try { room.disconnect(); } catch (e) { /* déjà coupé */ }
+      screen('Cours terminé', 'Merci ! La séance est clôturée.', [{ label: 'Retour', cls: 'gold', onClick: backHome }]);
+    });
+  } else {
+    mk('Audio seulement (connexion lente)', '', (b) => {
+      audioOnly = !audioOnly; b.classList.toggle('gold', audioOnly); b.textContent = audioOnly ? 'Reprendre la vidéo' : 'Audio seulement (connexion lente)';
+      room.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => { if (pub.kind === 'video') pub.setSubscribed(!audioOnly); }));
+      if (audioOnly) { videoEls.forEach((el) => el.remove()); videoEls.clear(); updateStageEmpty(); }
+    });
+    mk('Activer le son', '', async () => { try { await room.startAudio(); } catch (e) { /* ignoré */ } });
+  }
+}
+
+async function sendChat() {
+  const input = $('chatInput'); const text = input.value.trim().slice(0, 300);
+  if (!text || !room) return;
+  if (Date.now() - (sendChat.last || 0) < 1000) return; sendChat.last = Date.now(); // 1 message par seconde
+  input.value = '';
+  await room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify({ t: 'chat', m: text })), { reliable: true });
+  addChat('Vous', text, true);
+}
+$('chatSend').onclick = sendChat;
+$('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } });
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  $('paneChat').classList.toggle('on', b.dataset.pane === 'chat'); $('panePeople').classList.toggle('on', b.dataset.pane === 'people');
+  $('chatBar').classList.toggle('hidden', b.dataset.pane !== 'chat');
+}));
+$('leaveBtn').onclick = () => { ended = true; try { room && room.disconnect(); } catch (e) { /* ignoré */ } backHome(); };
+window.addEventListener('beforeunload', () => { try { room && room.disconnect(); } catch (e) { /* ignoré */ } });
+start();
+</script>
+</body>
+</html>

@@ -79,6 +79,7 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 ## Journal des modifications
 | Date | Modification |
 |---|---|
+| déc. 2026 | Cours en direct (LiveKit), module facultatif désactivé par défaut : voir docs/LIVEKIT.md |
 | déc. 2026 | SEO complet, aperçus de liens, sitemap, images d'aperçu, page application, allègement des pages |
 | 13 nov. 2026 | Uniformisation des tableaux de bord (en-têtes, titres de section, textes d'introduction, boutons « + », champs de formulaire) |
 | 11 nov. 2026 | Sous-domaines et domaines de boutique, badge automatique, sitemap, marquer payé, frais de candidature dans le revenu |

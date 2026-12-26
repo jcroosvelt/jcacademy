@@ -621,7 +621,6 @@ footer a:hover{color:var(--gold);}
 </style>
 
 <script src="safe.js"></script>
-<script src="video.js"></script>
 </head>
 <body>
 
@@ -769,7 +768,6 @@ const supabase = createClient(
   'https://tzgwhhxxozujxnjjpucg.supabase.co',
   'sb_publishable_V8gqxhUp1sNsLP0eT7oGsg_gKfkam_E'
 );
-JCVideo.use(supabase);
 
 async function updateNavForSession(session){
   const loginBtns = [document.getElementById('navLoginBtn'), document.getElementById('navLoginBtnMobile')].filter(Boolean);
@@ -1125,10 +1123,26 @@ function selectLesson(lessonId){
 async function loadVideoPlayer(lessonId, videoId){
   const wrap = document.getElementById('videoPlayerWrap');
   if (!wrap) return;
-  /* YouTube / Vimeo : lecture directe. Mux : lecture protégée par jeton signé (droit d'accès vérifié côté serveur). */
-  await JCVideo.mount(wrap, lessonId, videoId, {
-    onEnded: () => document.getElementById('markVideoBtn')?.click() /* fin de la vidéo : la leçon est validée automatiquement */
+  /* Video YouTube / Vimeo : lecture directe (la leçon elle-meme reste protegee par les regles d'acces) */
+  if (/^https:\/\//.test(videoId || '')){
+    const html = window.JCRich.sanitize(`<iframe src="${escapeHtml(videoId)}"></iframe>`);
+    wrap.innerHTML = html ? `<div class="rich-content">${html}</div>` : '<p style="color:#C0392B;">Impossible de charger la vidéo pour le moment.</p>';
+    return;
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  const res = await fetch('https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/bunny-get-playback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+    body: JSON.stringify({ lessonId })
   });
+  const data = await res.json();
+  if (!res.ok || !data.embedUrl){
+    wrap.innerHTML = '<p style="color:#C0392B;">Impossible de charger la vidéo pour le moment.</p>';
+    return;
+  }
+  wrap.innerHTML = `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;">
+    <iframe src="${data.embedUrl}" loading="lazy" style="border:0;position:absolute;top:0;left:0;width:100%;height:100%;" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>
+  </div>`;
 }
 
 function findNextLesson(loc){

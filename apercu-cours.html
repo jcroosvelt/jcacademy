@@ -42,7 +42,6 @@ body{margin:0;font-family:Inter,sans-serif;color:var(--text);background:var(--su
 .q li.ok{color:var(--success);font-weight:700;}
 .empty{padding:40px 16px;text-align:center;color:var(--text-muted);}
 </style>
-<script src="video.js"></script>
 </head>
 <body>
 <div class="bar"><b>JC Academy</b><span class="tag">Aperçu administrateur</span><span class="muted" style="color:#C9D6EF;" id="barStatus"></span><span class="sp"></span><a href="dashboard-admin.html">Retour à l'administration</a><a href="#" id="editLink" style="display:none;">Modifier le cours</a></div>
@@ -51,7 +50,6 @@ body{margin:0;font-family:Inter,sans-serif;color:var(--text);background:var(--su
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const supabase = createClient('https://tzgwhhxxozujxnjjpucg.supabase.co', 'sb_publishable_V8gqxhUp1sNsLP0eT7oGsg_gKfkam_E');
-JCVideo.use(supabase);
 const esc = (s) => window.JCRich.escapeHtml(s);
 const STATUS = { brouillon: 'Brouillon', en_attente: 'En attente de validation', publie: 'Publié', rejete: 'Rejeté' };
 const root = document.getElementById('root');
@@ -103,7 +101,20 @@ const root = document.getElementById('root');
   });
   root.innerHTML = html;
 
-  root.querySelectorAll('.vid').forEach((box) => { JCVideo.mount(box, box.dataset.lesson, box.dataset.video); });
+  root.querySelectorAll('.vid').forEach(async (box) => {
+    const v = box.dataset.video;
+    if (/^https:\/\//.test(v)) {
+      const safe = window.JCRich.sanitize(`<iframe src="${esc(v)}"></iframe>`);
+      box.innerHTML = safe ? `<div class="rich-content">${safe}</div>` : '<p class="muted">Vidéo non reconnue.</p>';
+      return;
+    }
+    try {
+      const res = await fetch('https://tzgwhhxxozujxnjjpucg.supabase.co/functions/v1/bunny-get-playback', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token }, body: JSON.stringify({ lessonId: box.dataset.lesson }) });
+      const d = await res.json();
+      if (!res.ok || !d.embedUrl) throw new Error('indisponible');
+      box.innerHTML = `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;"><iframe src="${esc(d.embedUrl)}" loading="lazy" style="border:0;position:absolute;inset:0;width:100%;height:100%;" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;
+    } catch (e) { box.innerHTML = '<p class="muted">La vidéo hébergée n\'a pas pu être chargée pour l\'aperçu.</p>'; }
+  });
 })();
 </script>
 </body>

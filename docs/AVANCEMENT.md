@@ -20,7 +20,7 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 - **Aperçu avant validation** : page `apercu-cours.html` (modules, leçons, vidéos, quiz) ouverte depuis « Cours à valider ».
 - **Validation obligatoire** : un formateur ne peut plus publier un cours lui-même (règle en base de données).
 - **Type de parcours : Badge, Certificat, Diplôme** (formulaire, catalogue avec filtre, accueil, page du cours, espace étudiant).
-- **Vidéos de leçon** : fichier hébergé sur **Mux** (lecture signée, envoi par morceaux, suppression automatique) ou lien YouTube / Vimeo.
+- **Vidéos de leçon** par lien YouTube ou Vimeo (alternative gratuite à Bunny).
 - **Modifier et réordonner les leçons**.
 
 ### Produits et boutiques
@@ -69,7 +69,7 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 - **Domaines personnalisés** : à activer en ajoutant les secrets `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` (et `VERCEL_TEAM_ID`) à la fonction `shop-domain`, et le wildcard `*.jcacademy.online` dans Vercel.
 - **API de paiement unique** (MonCash, NatCash, carte) : à brancher par Joseph.
 - **Vérifier en conditions réelles** : circuit complet formateur (boutique, produit, validation admin) avec de vrais comptes.
-- **Mux** : renseigner les 4 secrets (voir `docs/MUX.md`), puis tester l'envoi d'une vidéo.
+- **Recharger Bunny** puis tester l'envoi de vidéos.
 - **Test d'un paiement MonCash réel** (frais de candidature, achats).
 
 ## Problèmes connus
@@ -79,7 +79,6 @@ Dernière mise à jour : 11 novembre 2026, après les sous-domaines de boutique,
 ## Journal des modifications
 | Date | Modification |
 |---|---|
-| déc. 2026 | Hébergement vidéo : Bunny remplacé par Mux |
 | déc. 2026 | SEO complet, aperçus de liens, sitemap, images d'aperçu, page application, allègement des pages |
 | 13 nov. 2026 | Uniformisation des tableaux de bord (en-têtes, titres de section, textes d'introduction, boutons « + », champs de formulaire) |
 | 11 nov. 2026 | Sous-domaines et domaines de boutique, badge automatique, sitemap, marquer payé, frais de candidature dans le revenu |
